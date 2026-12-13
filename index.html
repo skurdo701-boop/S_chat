@@ -103,7 +103,6 @@
     .btn-primary:hover { background: #4f46e5; }
     .btn-secondary { background: #334155; color: #e2e8f0; }
     .btn-secondary:hover { background: #475569; }
-    .btn-danger { background: #dc2626; color: #fff; }
     input[type="text"], input[type="email"], input[type="password"] {
       width: 100%;
       background: #0f172a;
@@ -165,6 +164,10 @@
       gap: 9px;
       align-items: flex-start;
     }
+    .msg.mine {
+      border-color: #4f46e5;
+      background: #1e2542;
+    }
     .msg-avatar {
       width: 34px;
       height: 34px;
@@ -186,159 +189,9 @@
       display: block;
     }
     .msg-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .msg-sender {
-      font-size: 12px;
-      font-weight: 700;
-      color: #a5b4fc;
-      margin-bottom: 3px;
-      word-break: break-word;
-    }
-    .msg-text {
-      font-size: 14px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-    .send-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .auth-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .error-toast {
-      margin-top: 10px;
-      background: #ef4444;
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
-      word-break: break-word;
-    }
-    .error-toast.show { display: block; }
-    .status-note {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #94a3b8;
-      min-height: 16px;
-    }
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <!-- واجهة تسجيل الدخول -->
-    <div id="authSection" class="auth-box">
-      <h2 style="margin:0 0 6px;">تسجيل الدخول - S_chat</h2>
-      <input id="emailInput" type="email" placeholder="البريد الإلكتروني" />
-      <input id="passwordInput" type="password" placeholder="كلمة المرور" />
-      <button id="loginBtn" class="btn-primary">دخول</button>
-    </div>
+      flex: 
 
-    <!-- واجهة الدردشة والملف الشخصي -->
-    <div id="chatSection" class="hidden">
-      <div class="top-bar">
-        <div class="user-info">
-          <div id="headerAvatar" class="avatar">S</div>
-          <div class="user-meta">
-            <div class="app-title">S_chat</div>
-            <div id="headerNickname" class="nickname-display">جارٍ التحميل...</div>
-            <div id="headerEmail" class="email-display"></div>
-          </div>
-        </div>
-        <div class="actions-top">
-          <button id="toggleProfileBtn" class="btn-secondary">الملف</button>
-          <button id="logoutBtn" class="btn-secondary">خروج</button>
-        </div>
-      </div>
-
-      <!-- لوحة تحرير اللقب والصورة الشخصية -->
-      <div id="profileBox" class="profile-box">
-        <div class="profile-row">
-          <div id="previewAvatar" class="avatar">S</div>
-          <div>
-            <label class="file-label" for="avatarFileInput">تغيير الصورة الشخصية</label>
-            <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
-            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">يفضل اختيار صورة صغيرة أو متوسطة</div>
-          </div>
-        </div>
-        <input id="nicknameInput" type="text" maxlength="40" placeholder="اكتب لقبك أو اسمك الظاهر..." />
-        <div class="profile-actions">
-          <button id="saveProfileBtn" class="btn-primary">حفظ اللقب والصورة</button>
-          <button id="removeAvatarBtn" class="btn-secondary">إزالة الصورة</button>
-        </div>
-      </div>
-
-      <div id="messagesBox" class="messages-box"></div>
-
-      <div class="send-row">
-        <button id="sendBtn" class="btn-primary">إرسال</button>
-        <input id="messageInput" type="text" placeholder="اكتب رسالتك..." />
-      </div>
-
-      <div id="statusNote" class="status-note"></div>
-    </div>
-
-    <div id="errorToast" class="error-toast"></div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://ubajsracfqwqdrqrjbdx.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViYWpzcmFjZnF3cWRycXJqYmR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5NDAxOTgsImV4cCI6MjA4OTUxNjE5OH0.3-x91_rB977H1a72C53M1N4v8l_0n8X2t9m8e_2t8k4";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const authSection = document.getElementById("authSection");
-    const chatSection = document.getElementById("chatSection");
-    const emailInput = document.getElementById("emailInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const toggleProfileBtn = document.getElementById("toggleProfileBtn");
-    const profileBox = document.getElementById("profileBox");
-    const nicknameInput = document.getElementById("nicknameInput");
-    const avatarFileInput = document.getElementById("avatarFileInput");
-    const saveProfileBtn = document.getElementById("saveProfileBtn");
-    const removeAvatarBtn = document.getElementById("removeAvatarBtn");
-    const headerAvatar = document.getElementById("headerAvatar");
-    const previewAvatar = document.getElementById("previewAvatar");
-    const headerNickname = document.getElementById("headerNickname");
-    const headerEmail = document.getElementById("headerEmail");
-    const messagesBox = document.getElementById("messagesBox");
-    const messageInput = document.getElementById("messageInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const errorToast = document.getElementById("errorToast");
-    const statusNote = document.getElementById("statusNote");
-
-    let currentUser = null;
-    let draftAvatarDataUrl = null;
-
-    function showError(msg) {
-      errorToast.textContent = msg;
-      errorToast.classList.add("show");
-    }
-
-    function clearError() {
-      errorToast.textContent = "";
-      errorToast.classList.remove("show");
-    }
-
-    function setStatus(msg) {
-      statusNote.textContent = msg || "";
-    }
-
-    function profileStorageKey(userId) {
-      return `s_chat_profile_${userId}`;
-    }
-
-    function getUserProfile() {
-      if (!currentUser) return { nickname: "", avatar: null };
+    
       const metaNick = currentUser.user_metadata?.nickname || "";
       const metaAvatar = currentUser.user_metadata?.avatar_url || null;
       let localData = {};
