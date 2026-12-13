@@ -6,7 +6,6 @@
   <title>S_chat</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    /* ===== 1. التنسيقات العامة والهيكل ===== */
     * {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -30,8 +29,6 @@
       padding: 20px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
-
-    /* ===== 2. الأزرار والحقول والحالات ===== */
     button {
       border: none;
       border-radius: 10px;
@@ -67,7 +64,6 @@
     }
     input:focus { border-color: #6366f1; }
 
-    /* ===== 3. واجهة الحساب (دخول / إنشاء / استعادة كلمة السر) ===== */
     .auth-box {
       display: flex;
       flex-direction: column;
@@ -99,7 +95,6 @@
       gap: 10px;
     }
 
-    /* ===== 4. الشريط العلوي والملف الشخصي ===== */
     .top-bar {
       display: flex;
       align-items: center;
@@ -187,7 +182,6 @@
       margin-top: 10px;
     }
 
-    /* ===== 5. صندوق الرسائل والإرسال والتنبيهات ===== */
     .messages-box {
       margin-top: 14px;
       height: 310px;
@@ -284,7 +278,6 @@
 </head>
 <body>
   <div class="card">
-    <!-- قسم تسجيل الدخول وإنشاء الحساب واستعادة كلمة المرور -->
     <div id="authSection" class="auth-box">
       <h2 id="authHeading" style="margin:0 0 4px;">تسجيل الدخول - S_chat</h2>
 
@@ -302,7 +295,6 @@
         <button id="forgotPasswordBtn" type="button" class="btn-link">نسيت كلمة المرور؟ إرسال عبر الإيميل</button>
       </div>
 
-      <!-- نموذج تعيين كلمة سر جديدة عند الفتح من رابط الإيميل -->
       <div id="recoveryBox" class="recovery-box hidden">
         <div style="font-size:13px; font-weight:700; color:#c7d2fe;">تعيين كلمة مرور جديدة</div>
         <input id="newPasswordInput" type="password" placeholder="أدخل كلمة المرور الجديدة" />
@@ -310,7 +302,6 @@
       </div>
     </div>
 
-    <!-- قسم الدردشة والملف الشخصي -->
     <div id="chatSection" class="hidden">
       <div class="top-bar">
         <div class="user-info">
@@ -357,7 +348,27 @@
   </div>
 
   <script>
-    /* ===== 1. إعدادات الاتصال بـ Supabase ===== */
+    const SUPABASE_URL = "https://ubajsracfqwqdrqrjbdx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_6s5ChnS89iDq5soU0ik8OQ_bFzzm9yH";
+    const APP_REDIRECT_URL = "https://skurdo701-boop.github.io/S_chat/";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const authSection = document.getElementById("authSection");
+    const authHeading = document.getElementById("authHeading");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabSignupBtn = document.getElementById("tabSignupBtn");
+    const signupNicknameInput = document.getElementById("signupNicknameInput");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+    const recoveryBox = document.getElementById("recoveryBox");
+    const newPasswordInput = document.getElementById("newPasswordInput");
+    const updatePasswordBtn = document.getElementById("updatePasswordBtn");
+
+    const
+ادات الاتصال بـ Supabase ===== */
     const SUPABASE_URL = "https://ubajsracfqwqdrqrjbdx.supabase.co";
     // ضع مفتاح anon / public الصحيح الخاص بمشروعك هنا بين علامتي التنصيص:
     const SUPABASE_ANON_KEY = "sb_publishable_6s5ChnS89iDq5soU0ik8OQ_bFzzm9yH";
