@@ -3,25 +3,648 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اختبار S_chat</title>
+  <title>S_chat</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-link {
+      background: transparent;
+      color: #a5b4fc;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #6366f1; }
+
+    .auth-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .auth-tabs button.active {
+      background: #6366f1;
+      color: #fff;
+    }
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .recovery-box {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #334155;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #6366f1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+      color: #fff;
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .user-meta { min-width: 0; }
+    .app-title { font-weight: 700; font-size: 16px; }
+    .nickname-display {
+      font-size: 13px;
+      color: #c7d2fe;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-display {
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .actions-top {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .profile-box {
+      margin-top: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .profile-box.open { display: block; }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .file-label {
+      background: #334155;
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .messages-box {
+      margin-top: 14px;
+      height: 310px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .msg.mine {
+      border-color: #4f46e5;
+      background: #1e2542;
+    }
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #334155;
+      border: 1px solid #475569;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      overflow: hidden;
+    }
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .msg-sender {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5b4fc;
+      word-break: break-word;
+    }
+    .msg-time {
+      font-size: 10px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .msg-text {
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .send-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .error-toast {
+      margin-top: 10px;
+      background: #ef4444;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      word-break: break-word;
+    }
+    .error-toast.show { display: block; }
+    .status-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      min-height: 16px;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body style="background:#0f172a;color:#fff;font-family:sans-serif;padding:20px;">
-  <h3>اختبار الأزرار والاتصال</h3>
-  <button id="testBtn" type="button" style="padding:12px 18px;font-size:16px;">اضغط هنا للاختبار</button>
-  <pre id="out" style="margin-top:15px;background:#1e293b;padding:12px;border-radius:8px;white-space:pre-wrap;"></pre>
+<body>
+  <div class="card">
+    <div id="authSection" class="auth-box">
+      <h2 id="authHeading" style="margin:0 0 4px;">تسجيل الدخول - S_chat</h2>
+
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" type="button" class="btn-secondary active">دخول</button>
+        <button id="tabSignupBtn" type="button" class="btn-secondary">إنشاء حساب</button>
+      </div>
+
+      <input id="signupNicknameInput" type="text" maxlength="40" placeholder="اللقب أو الاسم الظاهر (اختياري)" class="hidden" />
+      <input id="emailInput" type="email" placeholder="البريد الإلكتروني" />
+      <input id="passwordInput" type="password" placeholder="كلمة المرور" />
+      <button id="authSubmitBtn" type="button" class="btn-primary">دخول</button>
+
+      <div class="auth-links">
+        <button id="forgotPasswordBtn" type="button" class="btn-link">نسيت كلمة المرور؟ إرسال عبر الإيميل</button>
+      </div>
+
+      <div id="recoveryBox" class="recovery-box hidden">
+        <div style="font-size:13px; font-weight:700; color:#c7d2fe;">تعيين كلمة مرور جديدة</div>
+        <input id="newPasswordInput" type="password" placeholder="أدخل كلمة المرور الجديدة" />
+        <button id="updatePasswordBtn" type="button" class="btn-primary">حفظ كلمة المرور الجديدة</button>
+      </div>
+    </div>
+
+    <div id="chatSection" class="hidden">
+      <div class="top-bar">
+        <div class="user-info">
+          <div id="headerAvatar" class="avatar">S</div>
+          <div class="user-meta">
+            <div class="app-title">S_chat</div>
+            <div id="headerNickname" class="nickname-display">جارٍ التحميل...</div>
+            <div id="headerEmail" class="email-display"></div>
+          </div>
+        </div>
+        <div class="actions-top">
+          <button id="toggleProfileBtn" type="button" class="btn-secondary">الملف</button>
+          <button id="logoutBtn" type="button" class="btn-secondary">خروج</button>
+        </div>
+      </div>
+
+      <div id="profileBox" class="profile-box">
+        <div class="profile-row">
+          <div id="previewAvatar" class="avatar">S</div>
+          <div>
+            <label class="file-label" for="avatarFileInput">تغيير الصورة الشخصية</label>
+            <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">يتم تصغير الصورة تلقائياً لتكون خفيفة</div>
+          </div>
+        </div>
+        <input id="nicknameInput" type="text" maxlength="40" placeholder="اكتب لقبك أو اسمك الظاهر..." />
+        <div class="profile-actions">
+          <button id="saveProfileBtn" type="button" class="btn-primary">حفظ اللقب والصورة</button>
+          <button id="removeAvatarBtn" type="button" class="btn-secondary">إزالة الصورة</button>
+        </div>
+      </div>
+
+      <div id="messagesBox" class="messages-box"></div>
+
+      <div class="send-row">
+        <button id="sendBtn" type="button" class="btn-primary">إرسال</button>
+        <input id="messageInput" type="text" placeholder="اكتب رسالتك..." />
+      </div>
+
+      <div id="statusNote" class="status-note"></div>
+    </div>
+
+    <div id="errorToast" class="error-toast"></div>
+  </div>
 
   <script>
-    const out = document.getElementById("out");
-    const btn = document.getElementById("testBtn");
+    const SUPABASE_URL = "https://ubajsracfqwqdrqrjbdx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_6s5ChnS89iDq5soU0ik8OQ_bFzzm9yH";
+    const APP_REDIRECT_URL = "https://skurdo701-boop.github.io/S_chat/";
 
-    btn.addEventListener("click", () => {
-      out.textContent = "الزر يعمل!\nSupabase loaded: " + Boolean(window.supabase);
-    });
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    window.addEventListener("error", (e) => {
-      out.textContent += "\nخطأ JS: " + e.message + " (السطر: " + e.lineno + ")";
-    });
-  </script>
-</body>
-</html>
+    const authSection = document.getElementById("authSection");
+    const authHeading = document.getElementById("authHeading");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabSignupBtn = document.getElementById("tabSignupBtn");
+    const signupNicknameInput = document.getElementById("signupNicknameInput");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+    const recoveryBox = document.getElementById("recoveryBox");
+    const newPasswordInput = document.getElementById("newPasswordInput");
+    const updatePasswordBtn = document.getElementById("updatePasswordBtn");
+
+    const chatSection = document.getElementById("chatSection");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const toggleProfileBtn = document.getElementById("toggleProfileBtn");
+    const profileBox = document.getElementById("profileBox");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const removeAvatarBtn = document.getElementById("removeAvatarBtn");
+    const headerAvatar = document.getElementById("headerAvatar");
+    const previewAvatar = document.getElementById("previewAvatar");
+    const headerNickname = document.getElementById("headerNickname");
+    const headerEmail = document.getElementById("headerEmail");
+    const messagesBox = document.getElementById("messagesBox");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const errorToast = document.getElementById("errorToast");
+    const statusNote = document.getElementById("statusNote");
+
+    let authMode = "login";
+    let currentUser = null;
+    let draftAvatarDataUrl = null;
+    let realtimeChannel = null;
+    let cachedMessages = [];
+
+    function showError(msg) {
+      errorToast.textContent = msg;
+      errorToast.classList.add("show");
+    }
+
+    function clearError() {
+      errorToast.textContent = "";
+      errorToast.classList.remove("show");
+    }
+
+    function setStatus(msg) {
+      statusNote.textContent = msg || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function switchAuthMode(mode) {
+      clearError();
+      setStatus("");
+      authMode = mode;
+      if (mode === "signup") {
+        authHeading.textContent = "إنشاء حساب - S_chat";
+        tabSignupBtn.classList.add("active");
+        tabLoginBtn.classList.remove("active");
+        signupNicknameInput.classList.remove("hidden");
+        authSubmitBtn.textContent = "إنشاء الحساب";
+      } else {
+        authHeading.textContent = "تسجيل الدخول - S_chat";
+        tabLoginBtn.classList.add("active");
+        tabSignupBtn.classList.remove("active");
+        signupNicknameInput.classList.add("hidden");
+        authSubmitBtn.textContent = "دخول";
+      }
+    }
+
+    async function handleAuthSubmit() {
+      clearError();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const nick = signupNicknameInput.value.trim();
+
+      if (!email || !password) {
+        showError("أدخل البريد الإلكتروني وكلمة المرور");
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      if (authMode === "signup") {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: nick ? { nickname: nick } : {},
+            emailRedirectTo: APP_REDIRECT_URL
+          }
+        });
+        authSubmitBtn.disabled = false;
+
+        if (error) {
+          showError("تعذر إنشاء الحساب: " + error.message);
+          return;
+        }
+
+        if (data?.user?.id && nick) {
+          localStorage.setItem(
+            `s_chat_profile_${data.user.id}`,
+            JSON.stringify({ nickname: nick, avatar: null })
+          );
+        }
+
+        if (!data?.session) {
+          setStatus("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.");
+        }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        authSubmitBtn.disabled = false;
+        if (error) {
+          showError("فشل تسجيل الدخول: " + error.message);
+        }
+      }
+    }
+
+    async function handleForgotPassword() {
+      clearError();
+      const email = emailInput.value.trim();
+      if (!email) {
+        showError("اكتب البريد الإلكتروني أولاً ثم اضغط على نسيت كلمة المرور");
+        return;
+      }
+
+      forgotPasswordBtn.disabled = true;
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: APP_REDIRECT_URL
+      });
+      forgotPasswordBtn.disabled = false;
+
+      if (error) {
+        showError("تعذر إرسال رابط الاستعادة: " + error.message);
+        return;
+      }
+      setStatus("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.");
+    }
+
+    async function handleUpdatePassword() {
+      clearError();
+      const newPassword = newPasswordInput.value;
+      if (!newPassword || newPassword.length < 6) {
+        showError("أدخل كلمة مرور جديدة لا تقل عن 6 أحرف");
+        return;
+      }
+
+      updatePasswordBtn.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      updatePasswordBtn.disabled = false;
+
+      if (error) {
+        showError("تعذر تحديث كلمة المرور: " + error.message);
+        return;
+      }
+
+      newPasswordInput.value = "";
+      recoveryBox.classList.add("hidden");
+      setStatus("تم تحديث كلمة المرور بنجاح.");
+    }
+
+    async function handleLogout() {
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      await sb.auth.signOut();
+    }
+
+    function profileStorageKey(userId) {
+      return `s_chat_profile_${userId}`;
+    }
+
+    function getUserProfile() {
+      if (!currentUser) return { nickname: "", avatar: null };
+      const metaNick = currentUser.user_metadata?.nickname || "";
+      const metaAvatar = currentUser.user_metadata?.avatar_url || null;
+      let localData = {};
+      try {
+        localData = JSON.parse(localStorage.getItem(profileStorageKey(currentUser.id)) || "{}");
+      } catch (_) {}
+      const nickname = (localData.nickname || metaNick || currentUser.email.split("@")[0]).trim();
+      const avatar = localData.avatar !== undefined ? localData.avatar : metaAvatar;
+      return { nickname, avatar };
+    }
+
+    function saveUserProfileLocal(nickname, avatar) {
+      if (!currentUser) return;
+      localStorage.setItem(
+        profileStorageKey(currentUser.id),
+        JSON.stringify({ nickname, avatar })
+      );
+    }
+
+    function renderAvatarElement(el, avatarUrl, fallbackText) {
+      const initial = (fallbackText || "S").trim().charAt(0).toUpperCase() || "S";
+      if (avatarUrl) {
+        el.innerHTML = `<img src="${avatarUrl}" alt="avatar" />`;
+      } else {
+        el.textContent = initial;
+      }
+    }
+
+    function refreshProfileUI() {
+      if (!currentUser) return;
+      const { nickname, avatar } = getUserProfile();
+      headerNickname.textContent = nickname;
+      headerEmail.textContent = currentUser.email;
+      nicknameInput.value = nickname;
+      draftAvatarDataUrl = avatar;
+      renderAvatarElement(headerAvatar, avatar, nickname);
+      renderAvatarElement(previewAvatar, avatar, nickname);
+      renderMessages(cachedMessages);
+    }
+
+    function handleAvatarFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showError("يرجى اختيار ملف صورة صالح");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          draftAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          renderAvatarElement(previewAvatar, draftAvatarDataUrl, nicknameInput.value);
+          clearError();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleRemoveAvatar() {
+      draftAvatarDataUrl = null;
+      avatarFileInput.value = "";
+      renderAvatarElement(previewAvatar, null, nicknameInput.value);
+    }
+
+    async function handleSaveProfile() {
+      clearError();
+      const newNick = nicknameInput.value.trim() || currentUser.email.split("@")[0];
+      saveUserProfileLocal(newNick, draftAvatarDataUrl);
+
+      const { data, error } = await sb.auth.updateUser({
+        data: { nickname: newNick }
+      });
+      if (!error && data?.user) {
+        currentUser = data.user;
+      }
+
+      refreshProfileUI();
+      profileBox.classList.remove("open");
+      setStatus("تم حفظ اللقب والصورة الشخصية بنجاح");
+    }
+
+    function renderMessages(rows) {
+      cachedMessages = Array.isArray(rows) ? rows : [];
+      messagesBox.innerHTML = "";
+      const myProfile = getUserProfile();
+
+      cachedMessages.forEach((row) => {
+        const isMine = currentUser && row.user_id === currentUser.id;
+        const senderName = isMine
+          ? myProfile.nickname
+          : (row.user_email || "مستخدم");
+        const senderAvatar = isMine
+          ? myProfile.avatar
+          : (row.user_avatar && !String(row.user_avatar).startsWith("data:") ? row.user_avatar : null);
+
+        const item = document.createElement("div");
+    
