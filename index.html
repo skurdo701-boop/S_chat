@@ -367,29 +367,6 @@
     const newPasswordInput = document.getElementById("newPasswordInput");
     const updatePasswordBtn = document.getElementById("updatePasswordBtn");
 
-    const
-ادات الاتصال بـ Supabase ===== */
-    const SUPABASE_URL = "https://ubajsracfqwqdrqrjbdx.supabase.co";
-    // ضع مفتاح anon / public الصحيح الخاص بمشروعك هنا بين علامتي التنصيص:
-    const SUPABASE_ANON_KEY = "sb_publishable_6s5ChnS89iDq5soU0ik8OQ_bFzzm9yH";
-    const APP_REDIRECT_URL = "https://skurdo701-boop.github.io/S_chat/";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    /* ===== 2. عناصر الواجهة ===== */
-    const authSection = document.getElementById("authSection");
-    const authHeading = document.getElementById("authHeading");
-    const tabLoginBtn = document.getElementById("tabLoginBtn");
-    const tabSignupBtn = document.getElementById("tabSignupBtn");
-    const signupNicknameInput = document.getElementById("signupNicknameInput");
-    const emailInput = document.getElementById("emailInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const authSubmitBtn = document.getElementById("authSubmitBtn");
-    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
-    const recoveryBox = document.getElementById("recoveryBox");
-    const newPasswordInput = document.getElementById("newPasswordInput");
-    const updatePasswordBtn = document.getElementById("updatePasswordBtn");
-
     const chatSection = document.getElementById("chatSection");
     const logoutBtn = document.getElementById("logoutBtn");
     const toggleProfileBtn = document.getElementById("toggleProfileBtn");
@@ -408,14 +385,12 @@
     const errorToast = document.getElementById("errorToast");
     const statusNote = document.getElementById("statusNote");
 
-    /* ===== 3. حالة التطبيق ===== */
     let authMode = "login";
     let currentUser = null;
     let draftAvatarDataUrl = null;
     let realtimeChannel = null;
     let cachedMessages = [];
 
-    /* ===== 4. دوال التنبيه والمساعدة ===== */
     function showError(msg) {
       errorToast.textContent = msg;
       errorToast.classList.add("show");
@@ -445,7 +420,6 @@
       return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
-    /* ===== 5. أوامر الحساب (دخول / إنشاء حساب / نسيت كلمة السر) ===== */
     function switchAuthMode(mode) {
       clearError();
       setStatus("");
@@ -563,7 +537,6 @@
       await sb.auth.signOut();
     }
 
-    /* ===== 6. أوامر الملف الشخصي (اللقب والصورة الشخصية) ===== */
     function profileStorageKey(userId) {
       return `s_chat_profile_${userId}`;
     }
@@ -634,78 +607,5 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
-    }
 
-    function handleRemoveAvatar() {
-      draftAvatarDataUrl = null;
-      avatarFileInput.value = "";
-      renderAvatarElement(previewAvatar, null, nicknameInput.value);
-    }
-
-    async function handleSaveProfile() {
-      clearError();
-      const newNick = nicknameInput.value.trim() || currentUser.email.split("@")[0];
-      saveUserProfileLocal(newNick, draftAvatarDataUrl);
-
-      const { data, error } = await sb.auth.updateUser({
-        data: { nickname: newNick }
- afeAvatarForDb
-        }
-      ]);
-      sendBtn.disabled = false;
-
-      if (error) {
-        showError("تعذر إرسال الرسالة: " + error.message);
-        return;
-      }
-
-      messageInput.value = "";
-      await loadMessages();
-    }
-
-    loginBtn.addEventListener("click", async () => {
-      clearError();
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      if (!email || !password) {
-        showError("أدخل البريد الإلكتروني وكلمة المرور");
-        return;
-      }
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showError("فشل تسجيل الدخول: " + error.message);
-      }
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-      await sb.auth.signOut();
-    });
-
-    sendBtn.addEventListener("click", sendMessage);
-    messageInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-
-    async function syncSession() {
-      const { data } = await sb.auth.getSession();
-      currentUser = data?.session?.user || null;
-      if (currentUser) {
-        authSection.classList.add("hidden");
-        chatSection.classList.remove("hidden");
-        refreshProfileUI();
-        await loadMessages();
-      } else {
-        chatSection.classList.add("hidden");
-        authSection.classList.remove("hidden");
-      }
-    }
-
-    sb.auth.onAuthStateChange((_event, session) => {
-      currentUser = session?.user || null;
-      syncSession();
-    });
-
-    syncSession();
-  </script>
-</body>
-</html>
+    
